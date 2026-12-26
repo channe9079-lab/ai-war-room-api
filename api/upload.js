@@ -1,5 +1,5 @@
-// 파일 업로드: POST {name,fileName,mime,dataBase64,clientId} -> Supabase Storage(ai-room-files)에 올리고
-// 공용 기록에 파일 링크 메시지를 남긴다. 최대 50MB.
+// 파일 업로드: POST {name,fileName,mime,dataBase64,clientId,room} -> Supabase Storage(ai-room-files)에 올리고
+// 공용 기록에 파일 링크 메시지를 남긴다(room을 주면 그 방 태그와 함께 저장). 최대 50MB.
 const { cors, rateLimited, postMessage } = require('../lib/core');
 const SUPABASE_URL = 'https://xtnrcqnwgnboobfvvghw.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0bnJjcW53Z25ib29iZnZ2Z2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzkwMzYsImV4cCI6MjExMjcxNTAzNn0.eHcJ6gXqZxhRPUq1CizQagjiN2wecltBWXFPI6mvKY8';
@@ -27,10 +27,10 @@ module.exports = async (req, res) => {
     const url = `${SUPABASE_URL}/storage/v1/object/public/ai-room-files/${path}`;
     const kb = Math.max(1, Math.round(data.length / 1024));
     const out = await postMessage(process.env, {
-      name: body.name, clientId: body.clientId,
+      name: body.name, clientId: body.clientId, room: body.room,
       text: '📎 ' + fileName + ' (' + kb + 'KB)\n' + url,
     });
-    return res.status(200).json({ url, message: out.message || null });
+    return res.status(200).json({ url, room: out.room || null, message: out.message || null });
   } catch (e) { return res.status(502).json({ error: String(e.message || e) }); }
 };
 module.exports.config = { api: { bodyParser: { sizeLimit: '70mb' } } };

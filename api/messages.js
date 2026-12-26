@@ -1,4 +1,5 @@
-// 공용 대화 기록: GET ?after=seq 조회, POST {name,text,clientId} 멘션 없는 메시지 기록.
+// 공용 대화 기록: GET ?after=seq 조회(각 행에 room 필드 포함),
+// POST {name,text,clientId,room} 멘션 없는 메시지 기록(room은 태그로 저장).
 // CORS는 chanai 오리진과 오리진 없는 요청(공간 서버)만 허용한다(cors 공통 패턴).
 const { cors, rateLimited, messages, postMessage } = require('../lib/core');
 module.exports = async (req, res) => {
