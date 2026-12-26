@@ -16,7 +16,8 @@ module.exports = async (req, res) => {
     const data = Buffer.from(String(body.dataBase64 || ''), 'base64');
     if (!data.length) return res.status(400).json({ error: '파일이 비어 있어요.' });
     if (data.length > 8 * 1024 * 1024) return res.status(413).json({ error: '파일은 8MB까지 올릴 수 있어요.' });
-    const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + encodeURIComponent(fileName);
+    const ext = (fileName.match(/\.[A-Za-z0-9]{1,10}$/) || [''])[0];
+    const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
     const up = await fetch(`${SUPABASE_URL}/storage/v1/object/ai-room-files/${path}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': mime, 'x-upsert': 'false' },
