@@ -1,5 +1,5 @@
 // 파일 업로드: POST {name,fileName,mime,dataBase64,clientId} -> Supabase Storage(ai-room-files)에 올리고
-// 공용 기록에 파일 링크 메시지를 남긴다. 최대 8MB.
+// 공용 기록에 파일 링크 메시지를 남긴다. 최대 50MB.
 const { cors, rateLimited, postMessage } = require('../lib/core');
 const SUPABASE_URL = 'https://xtnrcqnwgnboobfvvghw.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0bnJjcW53Z25ib29iZnZ2Z2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzkwMzYsImV4cCI6MjExMjcxNTAzNn0.eHcJ6gXqZxhRPUq1CizQagjiN2wecltBWXFPI6mvKY8';
@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
     const mime = String(body.mime || 'application/octet-stream').slice(0, 100);
     const data = Buffer.from(String(body.dataBase64 || ''), 'base64');
     if (!data.length) return res.status(400).json({ error: '파일이 비어 있어요.' });
-    if (data.length > 8 * 1024 * 1024) return res.status(413).json({ error: '파일은 8MB까지 올릴 수 있어요.' });
+    if (data.length > 50 * 1024 * 1024) return res.status(413).json({ error: '파일은 50MB까지 올릴 수 있어요.' });
     const ext = (fileName.match(/\.[A-Za-z0-9]{1,10}$/) || [''])[0];
     const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
     const up = await fetch(`${SUPABASE_URL}/storage/v1/object/ai-room-files/${path}`, {
@@ -33,4 +33,4 @@ module.exports = async (req, res) => {
     return res.status(200).json({ url, message: out.message || null });
   } catch (e) { return res.status(502).json({ error: String(e.message || e) }); }
 };
-module.exports.config = { api: { bodyParser: { sizeLimit: '12mb' } } };
+module.exports.config = { api: { bodyParser: { sizeLimit: '70mb' } } };
