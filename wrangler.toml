@@ -1,0 +1,12 @@
+# Cloudflare Workers 설정 (ai-war-room-api)
+# 비밀값은 여기에 쓰지 않는다. 대시보드 Secrets 또는 `npx wrangler secret put` 으로 등록한다.
+name = "ai-war-room-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# workers.dev 주소(https://ai-war-room-api.<계정-서브도메인>.workers.dev)를 쓰려면
+# 대시보드 Settings → Domains & Routes 에서 workers.dev 라우트를 켠다.
+
+[observability]
+enabled = true
